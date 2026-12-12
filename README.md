@@ -46,7 +46,7 @@ Functions written: `get_class_size()`, `get_valid_name(position)`, `get_valid_ma
 - Conditions: `if`, `elif`, `else`
 - Arithmetic operators
 - Exception handling: `try` / `except ValueError`
-- Input validation
+- Input validation, including rejecting `nan` and `inf` with `math.isfinite()`
 - `if __name__ == "__main__"`
 
 ## 4. How to Run
@@ -150,6 +150,7 @@ Marks sorted from highest to lowest:
 | 11 | Non-numeric marks | `abc` | Error, ask again | "enter a valid number" | Pass |
 | 12 | Negative marks | `-1` | Error, ask again | "between 0 and 100" | Pass |
 | 13 | Valid marks after errors | 60, 70, 65, 75, 80 | 70.00%, grade B, Pass | Same | Pass |
+| 14 | Non-finite marks | `nan`, `inf`, `-inf`, then `85` | Error each time, then 85 accepted | "nan and inf are not allowed" x3, 85 accepted | Pass |
 
 ### Program 2: `class_marks_analyzer.py`
 
@@ -164,10 +165,11 @@ Marks sorted from highest to lowest:
 | 7 | Invalid class size | `0`, `abc`, `-3`, then `2` | Errors, then accepted | Errors shown, 2 accepted | Pass |
 | 8 | Empty student name | (blank) then `ali` | Error, ask again | "name cannot be empty" | Pass |
 | 9 | Invalid marks | `101`, `-5`, `xyz`, then `70` | Errors, then accepted | Errors shown, 70 accepted | Pass |
+| 10 | Non-finite marks | `nan`, `NaN`, `inf`, `-inf`, `infinity`, then `70` | Error each time, then 70 accepted; average stays a real number (75.00) | Same | Pass |
 
-**Overall result: all 22 test cases passed.**
+**Overall result: all 24 test cases passed.**
 
 ## 7. Author Details
 - **Name:** Komal Aslam
 - **Git UserName:** komalaslam02
-- **Email:** komalaslamdev@gmail.com
+- **Email:** your-email@example.com
