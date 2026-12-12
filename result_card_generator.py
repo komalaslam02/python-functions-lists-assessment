@@ -5,6 +5,8 @@ Topic: Functions (def, parameters, return) and strings
 Creates a result card for one student from the marks of 5 subjects.
 """
 
+import math
+
 SUBJECTS = ["English", "Mathematics", "Science", "Computer", "Urdu"]
 MAX_MARKS_PER_SUBJECT = 100
 SUBJECT_PASS_MARK = 40      # any subject below this means Fail
@@ -45,6 +47,9 @@ def get_valid_marks(subject):
             marks = float(text)
         except ValueError:
             print("  Error: please enter a valid number.")
+            continue
+        if not math.isfinite(marks):  # rejects nan, inf and -inf
+            print("  Error: marks must be a real number (nan and inf are not allowed).")
             continue
         if marks < 0 or marks > MAX_MARKS_PER_SUBJECT:
             print("  Error: marks must be between 0 and 100.")
