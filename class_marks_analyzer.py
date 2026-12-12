@@ -1,118 +1,133 @@
 """
-Class Marks Analyzer
-Topic: Lists (append, loops, len, sum, max, min, sorted)
+Student Result Card Generator
+Topic: Functions (def, parameters, return) and strings
 
-Analyses the marks of a whole class.
+Creates a result card for one student from the marks of 5 subjects.
 """
 
-PASS_MARK = 50
+import math
+
+SUBJECTS = ["English", "Mathematics", "Science", "Computer", "Urdu"]
+MAX_MARKS_PER_SUBJECT = 100
+SUBJECT_PASS_MARK = 40      # any subject below this means Fail
+OVERALL_PASS_PERCENT = 50   # percentage below this is the "Fail" grade
 
 
-def get_class_size():
-    """Ask for the number of students until a whole number of at least 1 is entered."""
+def get_valid_name():
+    """Ask for the student name until it is not empty, then clean it."""
     while True:
-        try:
-            size = int(input("How many students are in the class? ").strip())
-        except ValueError:
-            print("  Error: please enter a whole number.")
-            continue
-        if size < 1:
-            print("  Error: class must have at least 1 student.")
-        else:
-            return size
-
-
-def get_valid_name(position):
-    """Ask for a student name until it is not empty and return it cleaned."""
-    while True:
-        name = input(f"Student {position} name: ").strip().title()
-        if name == "":
+        raw_name = input("Enter student name: ")
+        if raw_name.strip() == "":
             print("  Error: name cannot be empty.")
         else:
-            return name
+            return format_name(raw_name)
 
 
-def get_valid_marks(name):
-    """Ask for one student's marks until a number between 0 and 100 is entered."""
+def format_name(name):
+    """Remove extra spaces and make each word start with a capital letter."""
+    cleaned = name.strip()                 # remove spaces from both ends
+    cleaned = " ".join(cleaned.split())    # keep only one space between words
+    return cleaned.title()
+
+
+def get_valid_roll_number():
+    """Ask for a roll number until it contains digits only."""
     while True:
-        text = input(f"Marks of {name} (0-100): ").strip()
+        roll = input("Enter roll number (digits only): ").strip()
+        if roll.isdigit():
+            return roll
+        print("  Error: roll number must contain digits only (no letters, spaces or signs).")
+
+
+def get_valid_marks(subject):
+    """Ask for marks of one subject until a number between 0 and 100 is entered."""
+    while True:
+        text = input(f"Enter marks for {subject} (0-100): ").strip()
         try:
             marks = float(text)
         except ValueError:
             print("  Error: please enter a valid number.")
             continue
-        if marks < 0 or marks > 100:
+        if not math.isfinite(marks):  # rejects nan, inf and -inf
+            print("  Error: marks must be a real number (nan and inf are not allowed).")
+            continue
+        if marks < 0 or marks > MAX_MARKS_PER_SUBJECT:
             print("  Error: marks must be between 0 and 100.")
         else:
             return marks
 
 
-def names_with_marks(names, marks, target):
-    """Return the list of student names whose marks are equal to target."""
-    result = []
-    for i in range(len(marks)):
-        if marks[i] == target:
-            result.append(names[i])
-    return result
+def calculate_percentage(total, max_total):
+    """Return the percentage obtained from total marks out of max_total."""
+    return (total / max_total) * 100
+
+
+def get_grade(percentage):
+    """Return the grade letter for a given percentage."""
+    if percentage >= 90:
+        return "A+"
+    elif percentage >= 80:
+        return "A"
+    elif percentage >= 70:
+        return "B"
+    elif percentage >= 60:
+        return "C"
+    elif percentage >= 50:
+        return "D"
+    else:
+        return "Fail"
+
+
+def get_result(marks_list, percentage):
+    """Return 'Pass' or 'Fail': Fail if any subject is below 40, whatever the percentage."""
+    for marks in marks_list:
+        if marks < SUBJECT_PASS_MARK:
+            return "Fail"
+    if percentage < OVERALL_PASS_PERCENT:
+        return "Fail"
+    return "Pass"
+
+
+def print_result_card(name, roll, marks_list, total, max_total, percentage, grade, result):
+    """Print the formatted result card."""
+    print("\n" + "=" * 42)
+    print("          STUDENT RESULT CARD")
+    print("=" * 42)
+    print(f"Name        : {name}")
+    print(f"Roll Number : {roll}")
+    print("-" * 42)
+    print(f"{'Subject':<20}{'Marks':>10}{'Out of':>10}")
+    print("-" * 42)
+    for subject, marks in zip(SUBJECTS, marks_list):
+        print(f"{subject:<20}{marks:>10.1f}{MAX_MARKS_PER_SUBJECT:>10}")
+    print("-" * 42)
+    print(f"{'Total':<20}{total:>10.1f}{max_total:>10}")
+    print(f"Percentage  : {percentage:.2f}%")
+    print(f"Grade       : {grade}")
+    print(f"Result      : {result}")
+    print("=" * 42)
 
 
 def main():
-    print("=" * 46)
-    print("          CLASS MARKS ANALYZER")
-    print("=" * 46)
+    print("=" * 42)
+    print("      STUDENT RESULT CARD GENERATOR")
+    print("=" * 42)
 
-    count = get_class_size()
-    names = []   # student names
-    marks = []   # marks, same position as the name
+    name = get_valid_name()
+    roll = get_valid_roll_number()
 
-    for position in range(1, count + 1):
-        name = get_valid_name(position)
-        names.append(name)
-        marks.append(get_valid_marks(name))
+    # Collect marks of all 5 subjects
+    marks_list = []
+    for subject in SUBJECTS:
+        marks_list.append(get_valid_marks(subject))
 
-    # ---- Calculations ----
-    average = sum(marks) / len(marks)
-    highest = max(marks)
-    lowest = min(marks)
-    top_students = names_with_marks(names, marks, highest)
-    bottom_students = names_with_marks(names, marks, lowest)
+    total = sum(marks_list)
+    max_total = len(SUBJECTS) * MAX_MARKS_PER_SUBJECT
+    percentage = calculate_percentage(total, max_total)
+    grade = get_grade(percentage)
+    result = get_result(marks_list, percentage)
 
-    passed = 0
-    failed = 0
-    above_average = []
-    for i in range(len(marks)):
-        if marks[i] >= PASS_MARK:
-            passed += 1
-        else:
-            failed += 1
-        if marks[i] > average:
-            above_average.append(names[i])
-
-    # Pair marks with names, then sort from highest to lowest
-    ranking = sorted(zip(marks, names), key=lambda pair: pair[0], reverse=True)
-
-    # ---- Report ----
-    print("\n" + "=" * 46)
-    print("             CLASS REPORT")
-    print("=" * 46)
-    print(f"Total students : {len(marks)}")
-    print(f"Class average  : {average:.2f}")
-    print(f"Highest marks  : {highest:.1f} ({', '.join(top_students)})")
-    print(f"Lowest marks   : {lowest:.1f} ({', '.join(bottom_students)})")
-    print(f"Passed (>= {PASS_MARK}) : {passed}")
-    print(f"Failed (< {PASS_MARK})  : {failed}")
-
-    print("\nStudents above class average:")
-    if above_average:
-        for name in above_average:
-            print(f"  - {name}")
-    else:
-        print("  None")
-
-    print("\nMarks sorted from highest to lowest:")
-    for position, (mark, name) in enumerate(ranking, start=1):
-        print(f"  {position}. {name:<15} {mark:>6.1f}")
-    print("=" * 46)
+    print_result_card(name, roll, marks_list, total, max_total, percentage, grade, result)
 
 
 if __name__ == "__main__":
